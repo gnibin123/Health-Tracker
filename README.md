@@ -24,6 +24,14 @@ npx vite preview --port 4173   # http://localhost:4173
 
 Service workers need a secure context: `localhost` works; on another device serve the `dist/` folder over HTTPS.
 
+## Hosting on GitHub Pages (no npm needed to use it)
+
+The workflow in `.github/workflows/deploy-pages.yml` runs the tests, builds the app for `https://<user>.github.io/<repo>/` and publishes it on every push to `main` or the development branch (or manually from the Actions tab).
+
+One-time setup in GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Pages on a private repository needs a paid GitHub plan; on the free plan make the repository public (the code holds no personal data — your logs stay in your browser).
+
+Deep links work via a `404.html` copy of the app, and after the first visit the service worker serves everything offline. Build the same thing locally with `BASE_PATH=/Health-Tracker/ npm run build:pages`.
+
 ## Install as an app
 - **iPhone/iPad:** open in Safari → Share → *Add to Home Screen*.
 - **Android:** Chrome → ⋮ → *Install app*.

@@ -13,6 +13,9 @@ import { QuickSheets } from "@/features/checkin/QuickSheets";
 import { Onboarding } from "@/features/onboarding/Onboarding";
 import { AppRoutes } from "./routes";
 
+/** Matches Vite's `base` (e.g. /Health-Tracker on GitHub Pages). */
+const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+
 function Splash() {
   return (
     <div className="flex min-h-dvh items-center justify-center">
@@ -60,7 +63,7 @@ export function App() {
             {!settings.onboarded ? (
               <Onboarding />
             ) : (
-              <BrowserRouter>
+              <BrowserRouter basename={ROUTER_BASENAME}>
                 <QuickActionsProvider>
                   <DataProvider fallback={<Splash />}>
                     <AppShell>

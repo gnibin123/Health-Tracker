@@ -7,6 +7,7 @@ Private, offline-first personal fitness & body-recomposition PWA. Single user, n
 - `npm test` — Vitest unit/integration tests (jsdom + fake-indexeddb)
 - `npm run e2e` — Playwright journeys against a production build on :4173 (`npx playwright test --trace off`). Kill any stray `vite preview` first: the config reuses an existing server.
 - `npm run build` — typecheck + production build (+ service worker)
+- `BASE_PATH=/<repo>/ npm run build:pages` — GitHub Pages build (sub-path `base`, adds `404.html` for deep links). CI: `.github/workflows/deploy-pages.yml`.
 - `npx tsc -p . --noEmit` — typecheck only
 - `node scripts/make-icons.mjs` — regenerate PWA PNG icons
 
@@ -35,4 +36,5 @@ React 19, TypeScript, Vite 8, Tailwind CSS v4 (tokens in `src/styles/index.css` 
 - Schema changes: add a new `this.version(n)` with an `upgrade()` in `db.ts`; never edit old versions. Add a migration test.
 - Charts: multi-series hues `CHART.series` were validated for the dark surface; keep a legend for ≥2 series, an sr-only summary and a table view (`ChartFrame`).
 - Respect `prefers-reduced-motion`; keep tap targets ≥ 44px; numeric inputs use `NumberField` (numeric keyboard, inline validation).
+- Never hard-code absolute app URLs (`/assets`, `/index.html`): the app may run under a sub-path. Use router links, `import.meta.env.BASE_URL`, or relative manifest/SW paths.
 - Horizontal scroll wrappers must be `relative` (absolutely-positioned `sr-only` children otherwise escape and widen the page).
