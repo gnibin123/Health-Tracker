@@ -1,0 +1,189 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+/*
+ * CUT//TRACK design tokens.
+ * Charcoal base, elevated greys, lime for progress, cyan for the deficit/"cut",
+ * amber for surplus, restrained red/green for status. One family (Archivo) used
+ * across its width axis: expanded for numbers and headings, normal for reading.
+ */
+@theme {
+  --color-bg: #15171a;
+  --color-surface: #1c1f23;
+  --color-raised: #24282d;
+  --color-raised-2: #2d3238;
+  --color-line: #343a41;
+  --color-line-soft: #2a2f35;
+  --color-ink: #eef0ea;
+  --color-muted: #a3aab2;
+  --color-faint: #737b84;
+  --color-lime: #c8f560;
+  --color-lime-deep: #8fb83a;
+  --color-lime-ink: #1a2208;
+  --color-cyan: #5ec8e5;
+  --color-cyan-deep: #2f8aa5;
+  --color-amber: #f2b544;
+  --color-red: #ef6b5b;
+  --color-green: #5fd39a;
+
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-field: 0.75rem;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-pop: pop 420ms var(--ease-out-soft);
+  --animate-rise: rise 260ms var(--ease-out-soft);
+  --animate-glow: glow 1.6s var(--ease-out-soft);
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+
+  @keyframes pop {
+    0% { transform: scale(0.92); opacity: 0; }
+    60% { transform: scale(1.03); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  @keyframes rise {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes glow {
+    0% { box-shadow: 0 0 0 0 rgb(200 245 96 / 0.55); }
+    100% { box-shadow: 0 0 0 18px rgb(200 245 96 / 0); }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    font-stretch: 100%;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 {
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+  }
+  ::selection {
+    background: rgb(200 245 96 / 0.35);
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-soft);
+    border-radius: var(--radius-card);
+  }
+  .card-raised {
+    background: linear-gradient(160deg, var(--color-raised) 0%, var(--color-surface) 70%);
+    border: 1px solid var(--color-line-soft);
+    border-radius: var(--radius-card);
+  }
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-field);
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    transition: border-color 120ms;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-lime);
+    box-shadow: 0 0 0 3px rgb(200 245 96 / 0.15);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-red);
+  }
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+  /* Hatched fill — the "cut" motif used for deficit segments. */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      -60deg,
+      var(--color-cyan) 0 2px,
+      transparent 2px 7px
+    );
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+@utility display {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+@utility wide {
+  font-stretch: 112%;
+}
+@utility condensed {
+  font-stretch: 88%;
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
