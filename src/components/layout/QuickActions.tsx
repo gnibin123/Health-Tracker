@@ -6,10 +6,12 @@ interface QuickState {
   kind?: QuickKind;
   date?: LocalDate;
   step?: number;
+  /** Existing record to edit (activity sheet). */
+  id?: string;
 }
 interface QuickApi {
   state: QuickState;
-  open: (kind: QuickKind, opts?: { date?: LocalDate; step?: number }) => void;
+  open: (kind: QuickKind, opts?: { date?: LocalDate; step?: number; id?: string }) => void;
   close: () => void;
 }
 

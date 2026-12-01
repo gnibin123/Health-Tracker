@@ -141,7 +141,7 @@ export function ActivityPage() {
                       {isNum(a.calories) && <span>{a.calories} kcal</span>}
                     </span>
                   </span>
-                  <IconButton label="Edit activity" className="size-9" onClick={() => qa.open('activity', { date: a.localDate })}>
+                  <IconButton label="Edit activity" className="size-9" onClick={() => qa.open('activity', { date: a.localDate, id: a.id })}>
                     <Pencil size={15} />
                   </IconButton>
                   <IconButton label="Delete activity" className="size-9" onClick={async () => { const r = await deleteActivity(a.id); toast.show('Activity deleted', { action: { label: 'Undo', onClick: r } }); }}>

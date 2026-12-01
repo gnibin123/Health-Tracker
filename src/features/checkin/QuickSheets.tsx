@@ -16,7 +16,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { dayNutrition } from '@/calculations/energy';
 import { fmtInt, fmtWeight } from '@/utils/format';
 import { displayToKm, distanceUnit, kmToDisplay, round } from '@/utils/units';
-import type { ActivityType, Intensity, LocalDate, Measurement, MeasurementKey, WeighInTime } from '@/types';
+import type { ActivitySession, ActivityType, Intensity, LocalDate, Measurement, MeasurementKey, WeighInTime } from '@/types';
 import { QuickCheckIn } from './QuickCheckIn';
 
 /** Mounts whichever quick-action sheet is open. */
@@ -28,7 +28,7 @@ export function QuickSheets() {
       <WeightSheet open={state.kind === 'weight'} onClose={close} initialDate={state.date} />
       <FoodSheet open={state.kind === 'food'} onClose={close} initialDate={state.date} />
       <MeasureSheet open={state.kind === 'measure'} onClose={close} initialDate={state.date} />
-      <ActivitySheet open={state.kind === 'activity'} onClose={close} initialDate={state.date} />
+      <ActivitySheet open={state.kind === 'activity'} onClose={close} initialDate={state.date} editId={state.id} />
     </>
   );
 }
@@ -375,26 +375,36 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   other: 'Other',
 };
 
-function ActivitySheet({ open, onClose, initialDate }: { open: boolean; onClose: () => void; initialDate?: LocalDate }) {
+function ActivitySheet({ open, onClose, initialDate, editId }: { open: boolean; onClose: () => void; initialDate?: LocalDate; editId?: string }) {
   const [date, setDate] = useSheetDate(open, initialDate);
+  const existing = useLiveQuery(async () => (editId ? db.activities.get(editId) : undefined), [editId]);
   return (
-    <Sheet open={open} onClose={onClose} title="Log activity">
-      {open && (
+    <Sheet open={open} onClose={onClose} title={editId ? 'Edit activity' : 'Log activity'}>
+      {open && (!editId || existing) && (
         <ValidityScope>
-          <ActivityBody date={date} setDate={setDate} onDone={onClose} />
+          <ActivityBody key={editId ?? 'new'} date={date} setDate={setDate} onDone={onClose} existing={existing} />
         </ValidityScope>
       )}
     </Sheet>
   );
 }
 
-function ActivityBody({ date, setDate, onDone }: { date: LocalDate; setDate: (d: LocalDate) => void; onDone: () => void }) {
+function ActivityBody({ date, setDate, onDone, existing }: { date: LocalDate; setDate: (d: LocalDate) => void; onDone: () => void; existing?: ActivitySession }) {
   const s = useSettings();
   const toast = useToast();
-  const [a, setA] = useState<{ type: ActivityType; customType?: string; durationMin?: number; distance?: number; intensity?: Intensity; calories?: number; notes?: string }>({ type: 'walking', intensity: 'moderate' });
+  const [a, setA] = useState<{ type: ActivityType; customType?: string; durationMin?: number; distance?: number; intensity?: Intensity; calories?: number; notes?: string }>(() =>
+    existing
+      ? { type: existing.type, customType: existing.customType, durationMin: existing.durationMin, distance: existing.distanceKm === undefined ? undefined : round(kmToDisplay(existing.distanceKm, s.units), 2), intensity: existing.intensity, calories: existing.calories, notes: existing.notes }
+      : { type: 'walking', intensity: 'moderate' },
+  );
+  useEffect(() => {
+    if (existing && existing.localDate !== date) setDate(existing.localDate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [existing]);
   const save = async () => {
     try {
       await saveActivity({
+        id: existing?.id,
         localDate: date,
         type: a.type,
         customType: a.type === 'other' ? a.customType : undefined,
@@ -404,7 +414,7 @@ function ActivityBody({ date, setDate, onDone }: { date: LocalDate; setDate: (d:
         calories: a.calories,
         notes: a.notes,
       });
-      toast.show(`${a.type === 'other' && a.customType ? a.customType : ACTIVITY_LABELS[a.type]} logged`);
+      toast.show(`${a.type === 'other' && a.customType ? a.customType : ACTIVITY_LABELS[a.type]} ${existing ? 'updated' : 'logged'}`);
       onDone();
     } catch (e) {
       toast.error(e);
@@ -430,7 +440,7 @@ function ActivityBody({ date, setDate, onDone }: { date: LocalDate; setDate: (d:
         hint={s.calc.exerciseCalorieMode === 'included' ? 'Shown only — not added to expenditure' : 'Added to expenditure'}
       />
       <TextField label="Notes" value={a.notes} onChange={(v) => setA({ ...a, notes: v })} />
-      <SaveBar onSave={save} disabled={a.durationMin === undefined && a.distance === undefined} label="Save activity" />
+      <SaveBar onSave={save} disabled={a.durationMin === undefined && a.distance === undefined} label={existing ? 'Save changes' : 'Save activity'} />
     </div>
   );
 }

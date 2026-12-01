@@ -564,7 +564,7 @@ function RestTimer({
     <div
       role="timer"
       aria-label="Rest timer"
-      className="fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 overflow-hidden rounded-2xl border border-line bg-raised-2 shadow-2xl lg:right-8 lg:left-auto lg:w-80"
+      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 overflow-hidden lg:bottom-8 rounded-2xl border border-line bg-raised-2 shadow-2xl lg:right-8 lg:left-auto lg:w-80"
     >
       <div
         className="h-1 bg-lime"

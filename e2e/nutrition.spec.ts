@@ -28,3 +28,20 @@ test('meal logging and totals are never double counted', async ({ page }) => {
   await page.getByRole('radio', { name: /Meals/ }).click();
   await expect(macros).toContainText('720');
 });
+
+test('activities can be logged and edited in place', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/activity');
+  await page.getByRole('button', { name: 'Log activity' }).first().click();
+  const d = dialog(page);
+  await d.getByRole('combobox', { name: 'Activity' }).selectOption('badminton');
+  await d.getByRole('textbox', { name: 'Duration' }).fill('45');
+  await d.getByRole('button', { name: 'Save activity' }).click();
+  await expect(page.getByText('Badminton logged')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit activity' }).click();
+  await expect(d.getByRole('textbox', { name: 'Duration' })).toHaveValue('45');
+  await d.getByRole('textbox', { name: 'Duration' }).fill('60');
+  await d.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('60 min')).toBeVisible();
+  await expect(page.getByText('45 min')).toHaveCount(0);
+});
