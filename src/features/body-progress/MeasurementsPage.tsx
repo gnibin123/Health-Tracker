@@ -96,7 +96,7 @@ function MeasurementsView() {
       </Card>
       <Card>
         <CardHeader title="History" />
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm num">
             <thead className="text-xs text-muted">
               <tr>

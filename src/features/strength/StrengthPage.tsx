@@ -142,7 +142,7 @@ export function ExerciseDetailPage() {
           </div>
           <Card>
             <CardHeader title="Session history" />
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full min-w-[480px] text-left text-sm num">
                 <thead className="text-xs text-muted">
                   <tr>

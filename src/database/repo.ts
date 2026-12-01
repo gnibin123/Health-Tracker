@@ -18,7 +18,7 @@ import type {
 } from '@/types';
 import { nowIso, uid } from '@/utils/id';
 import { db, guard } from './db';
-import { defaultSettings } from './defaults';
+import { defaultExercises, defaultPlan, defaultPresets, defaultSettings, defaultTemplates } from './defaults';
 
 /** Undo handle returned by destructive operations. */
 export type Restore = () => Promise<void>;
@@ -439,18 +439,15 @@ export async function deletePhoto(id: string): Promise<Restore> {
 // ——— Danger zone ———
 
 export async function deleteAllData() {
+  // One transaction: clear and re-seed together so the app never sees a missing settings row.
   await guard(() =>
     db.transaction('rw', db.tables, async () => {
       await Promise.all(db.tables.map((t) => t.clear()));
+      await db.settings.put(defaultSettings());
+      await db.exercises.bulkPut(defaultExercises());
+      await db.templates.bulkPut(defaultTemplates());
+      await db.plans.put(defaultPlan());
+      await db.foodPresets.bulkPut(defaultPresets());
     }),
   );
-  // Re-seed library defaults so the app keeps working.
-  const { defaultExercises, defaultPlan, defaultPresets, defaultSettings, defaultTemplates } = await import('./defaults');
-  await db.transaction('rw', db.tables, async () => {
-    await db.settings.put(defaultSettings());
-    await db.exercises.bulkPut(defaultExercises());
-    await db.templates.bulkPut(defaultTemplates());
-    await db.plans.put(defaultPlan());
-    await db.foodPresets.bulkPut(defaultPresets());
-  });
 }

@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db, describeDbError } from '@/database/db';
-import { AppShell } from '@/components/layout/AppShell';
-import { QuickActionsProvider } from '@/components/layout/QuickActions';
-import { ToastProvider } from '@/components/feedback/Toast';
-import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
-import { Logo } from '@/components/layout/Logo';
-import { SettingsProvider } from '@/hooks/useSettings';
-import { DataProvider } from '@/hooks/useData';
-import { QuickSheets } from '@/features/checkin/QuickSheets';
-import { Onboarding } from '@/features/onboarding/Onboarding';
-import { AppRoutes } from './routes';
+import { useEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db, describeDbError } from "@/database/db";
+import { AppShell } from "@/components/layout/AppShell";
+import { QuickActionsProvider } from "@/components/layout/QuickActions";
+import { ToastProvider } from "@/components/feedback/Toast";
+import { ErrorBoundary } from "@/components/feedback/ErrorBoundary";
+import { Logo } from "@/components/layout/Logo";
+import { SettingsProvider } from "@/hooks/useSettings";
+import { DataProvider } from "@/hooks/useData";
+import { QuickSheets } from "@/features/checkin/QuickSheets";
+import { Onboarding } from "@/features/onboarding/Onboarding";
+import { AppRoutes } from "./routes";
 
 function Splash() {
   return (
@@ -27,7 +27,11 @@ function DbErrorScreen({ message }: { message: string }) {
       <Logo className="text-2xl" />
       <h1 className="mt-6 text-xl font-bold">Local storage isn't available</h1>
       <p className="mt-2 text-sm text-muted">{message}</p>
-      <button type="button" onClick={() => location.reload()} className="mt-6 min-h-11 rounded-xl bg-lime px-5 font-semibold text-lime-ink">
+      <button
+        type="button"
+        onClick={() => location.reload()}
+        className="mt-6 min-h-11 rounded-xl bg-lime px-5 font-semibold text-lime-ink"
+      >
         Try again
       </button>
     </div>
@@ -39,37 +43,45 @@ export function App() {
   useEffect(() => {
     db.open().catch((e) => setDbError(describeDbError(e)));
   }, []);
-  const settings = useLiveQuery(() => db.settings.get('user').then((s) => s ?? null), []);
+  const settings = useLiveQuery(
+    () => db.settings.get("user").then((s) => s ?? null),
+    [],
+  );
 
   if (dbError) return <DbErrorScreen message={dbError} />;
-  if (settings === undefined) return <Splash />;
-  if (settings === null) return <Splash />;
 
   return (
     <ErrorBoundary>
-      <SettingsProvider settings={settings}>
-        <ToastProvider>
-          {!settings.onboarded ? (
-            <Onboarding />
-          ) : (
-            <BrowserRouter>
-              <QuickActionsProvider>
-                <DataProvider fallback={<Splash />}>
-                  <AppShell>
-                    <ErrorBoundary>
-                      <Routes>
-                        {AppRoutes()}
-                        <Route path="*" element={<Navigate to="/" replace />} />
-                      </Routes>
-                    </ErrorBoundary>
-                  </AppShell>
-                  <QuickSheets />
-                </DataProvider>
-              </QuickActionsProvider>
-            </BrowserRouter>
-          )}
-        </ToastProvider>
-      </SettingsProvider>
+      <ToastProvider>
+        {!settings ? (
+          <Splash />
+        ) : (
+          <SettingsProvider settings={settings}>
+            {!settings.onboarded ? (
+              <Onboarding />
+            ) : (
+              <BrowserRouter>
+                <QuickActionsProvider>
+                  <DataProvider fallback={<Splash />}>
+                    <AppShell>
+                      <ErrorBoundary>
+                        <Routes>
+                          {AppRoutes()}
+                          <Route
+                            path="*"
+                            element={<Navigate to="/" replace />}
+                          />
+                        </Routes>
+                      </ErrorBoundary>
+                    </AppShell>
+                    <QuickSheets />
+                  </DataProvider>
+                </QuickActionsProvider>
+              </BrowserRouter>
+            )}
+          </SettingsProvider>
+        )}
+      </ToastProvider>
     </ErrorBoundary>
   );
 }

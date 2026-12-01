@@ -574,15 +574,16 @@ function HistoryView() {
   return (
     <ul className="grid gap-2">
       {sessions.map((x) => (
-        <li key={x.id}>
+        <li key={x.id} className="min-w-0">
           <Link to={`/train/session/${x.id}`} className="card flex min-h-16 items-center gap-3 p-3 pl-4 hover:border-line">
             <div className="w-14 shrink-0 text-center">
               <div className="text-[11px] text-faint">{formatDate(x.localDate, 'weekday').split(' ')[0]}</div>
               <div className="display text-xl">{formatDate(x.localDate, 'day')}</div>
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 truncate font-medium">
-                {x.name} {prSessions.has(x.id) && <Badge tone="lime"><Trophy size={11} /> PR</Badge>}
+              <div className="flex min-w-0 items-center gap-2 font-medium">
+                <span className="truncate">{x.name}</span>
+                {prSessions.has(x.id) && <Badge tone="lime" className="shrink-0"><Trophy size={11} /> PR</Badge>}
               </div>
               <div className="text-xs text-faint">{x.status === 'skipped' ? `Skipped${x.skipReason ? ` — ${x.skipReason}` : ''}` : `${x.exercises.length} exercises, ${fmtMinutes(x.durationMin)}, ${fmtInt(kgToDisplay(sessionVolume(x, snap.exercises), s.units))} ${weightUnit(s.units)}`}</div>
             </div>

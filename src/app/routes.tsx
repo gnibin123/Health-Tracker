@@ -1,42 +1,61 @@
+import { lazy, Suspense } from 'react';
 import { Route } from 'react-router-dom';
 import { TodayPage } from '@/features/dashboard/TodayPage';
-import { NutritionPage } from '@/features/nutrition/NutritionPage';
-import { TrainPage } from '@/features/workouts/TrainPage';
-import { SessionPage } from '@/features/workouts/SessionPage';
-import { ExerciseLibraryPage } from '@/features/exercises/ExerciseLibraryPage';
-import { ExerciseDetailPage, StrengthPage } from '@/features/strength/StrengthPage';
-import { ProgressPage } from '@/features/body-progress/ProgressPage';
-import { MeasurementsPage } from '@/features/body-progress/MeasurementsPage';
-import { ActivityPage } from '@/features/activity/ActivityPage';
-import { RecoveryPage } from '@/features/recovery/RecoveryPage';
-import { ReviewPage } from '@/features/insights/ReviewPage';
-import { AchievementsPage } from '@/features/achievements/AchievementsPage';
-import { SettingsPage } from '@/features/settings/SettingsPage';
-import { DataPage } from '@/features/data/DataPage';
-import { MorePage } from '@/features/more/MorePage';
-import { DailyLogPage } from '@/features/daily-log/DailyLogPage';
 
-const ROUTES: [string, React.ReactNode][] = [
-  ['/', <TodayPage />],
-  ['/nutrition', <NutritionPage />],
-  ['/train', <TrainPage />],
-  ['/train/session/:id', <SessionPage />],
-  ['/train/exercises', <ExerciseLibraryPage />],
-  ['/train/strength', <StrengthPage />],
-  ['/train/strength/:id', <ExerciseDetailPage />],
-  ['/progress', <ProgressPage />],
-  ['/measurements', <MeasurementsPage />],
-  ['/activity', <ActivityPage />],
-  ['/recovery', <RecoveryPage />],
-  ['/review', <ReviewPage />],
-  ['/achievements', <AchievementsPage />],
-  ['/settings', <SettingsPage />],
-  ['/data', <DataPage />],
-  ['/more', <MorePage />],
-  ['/log', <DailyLogPage />],
-  ['/log/:date', <DailyLogPage />],
+// Today loads eagerly; everything else is split so the first screen appears fast.
+// All chunks are precached by the service worker, so lazy routes still work offline.
+const named = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, key: K) => lazy(() => load().then((m) => ({ default: m[key] })));
+
+const NutritionPage = named(() => import('@/features/nutrition/NutritionPage'), 'NutritionPage');
+const TrainPage = named(() => import('@/features/workouts/TrainPage'), 'TrainPage');
+const SessionPage = named(() => import('@/features/workouts/SessionPage'), 'SessionPage');
+const ExerciseLibraryPage = named(() => import('@/features/exercises/ExerciseLibraryPage'), 'ExerciseLibraryPage');
+const StrengthPage = named(() => import('@/features/strength/StrengthPage'), 'StrengthPage');
+const ExerciseDetailPage = named(() => import('@/features/strength/StrengthPage'), 'ExerciseDetailPage');
+const ProgressPage = named(() => import('@/features/body-progress/ProgressPage'), 'ProgressPage');
+const MeasurementsPage = named(() => import('@/features/body-progress/MeasurementsPage'), 'MeasurementsPage');
+const ActivityPage = named(() => import('@/features/activity/ActivityPage'), 'ActivityPage');
+const RecoveryPage = named(() => import('@/features/recovery/RecoveryPage'), 'RecoveryPage');
+const ReviewPage = named(() => import('@/features/insights/ReviewPage'), 'ReviewPage');
+const AchievementsPage = named(() => import('@/features/achievements/AchievementsPage'), 'AchievementsPage');
+const SettingsPage = named(() => import('@/features/settings/SettingsPage'), 'SettingsPage');
+const DataPage = named(() => import('@/features/data/DataPage'), 'DataPage');
+const MorePage = named(() => import('@/features/more/MorePage'), 'MorePage');
+const DailyLogPage = named(() => import('@/features/daily-log/DailyLogPage'), 'DailyLogPage');
+
+const ROUTES: [string, React.ComponentType][] = [
+  ['/', TodayPage],
+  ['/nutrition', NutritionPage],
+  ['/train', TrainPage],
+  ['/train/session/:id', SessionPage],
+  ['/train/exercises', ExerciseLibraryPage],
+  ['/train/strength', StrengthPage],
+  ['/train/strength/:id', ExerciseDetailPage],
+  ['/progress', ProgressPage],
+  ['/measurements', MeasurementsPage],
+  ['/activity', ActivityPage],
+  ['/recovery', RecoveryPage],
+  ['/review', ReviewPage],
+  ['/achievements', AchievementsPage],
+  ['/settings', SettingsPage],
+  ['/data', DataPage],
+  ['/more', MorePage],
+  ['/log', DailyLogPage],
+  ['/log/:date', DailyLogPage],
 ];
 
+const Fallback = () => <div className="h-40" aria-busy="true" />;
+
 export function AppRoutes() {
-  return ROUTES.map(([path, el]) => <Route key={path} path={path} element={el} />);
+  return ROUTES.map(([path, C]) => (
+    <Route
+      key={path}
+      path={path}
+      element={
+        <Suspense fallback={<Fallback />}>
+          <C />
+        </Suspense>
+      }
+    />
+  ));
 }

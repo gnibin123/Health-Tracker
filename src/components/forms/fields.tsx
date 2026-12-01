@@ -62,11 +62,13 @@ export function NumberField({
   const id = idProp ?? autoId;
   const [text, setText] = useState(fmtInput(value, decimals));
   const [error, setError] = useState<string>();
-  const focused = useRef(false);
+  // True only while the user is typing; external value changes (e.g. data that
+  // finishes loading after an autofocus) still sync into a focused-but-untouched field.
+  const typing = useRef(false);
   const report = useValidityReporter();
 
   useEffect(() => {
-    if (!focused.current) {
+    if (!typing.current) {
       setText(fmtInput(value, decimals));
       setError(undefined);
     }
@@ -75,6 +77,7 @@ export function NumberField({
   useEffect(() => () => report?.(id, true), [id, report]);
 
   const commit = (raw: string) => {
+    typing.current = true;
     setText(raw);
     const t = raw.trim().replace(',', '.');
     if (t === '') {
@@ -132,12 +135,9 @@ export function NumberField({
             className={`field text-lg ${unit ? 'pr-14' : ''} ${inputClassName}`}
             value={text}
             placeholder={placeholder ?? '—'}
-            onFocus={(e) => {
-              focused.current = true;
-              e.currentTarget.select();
-            }}
+            onFocus={(e) => e.currentTarget.select()}
             onBlur={() => {
-              focused.current = false;
+              typing.current = false;
               if (!error) setText(fmtInput(value, decimals));
             }}
             onChange={(e) => commit(e.target.value)}

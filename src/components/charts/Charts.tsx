@@ -68,7 +68,7 @@ export function ChartFrame({ title, summary, children, table, height = 220, lege
         {summary}
       </p>
       {showTable && table ? (
-        <div className="max-h-64 overflow-auto rounded-xl border border-line-soft" style={{ minHeight: height }}>
+        <div className="relative max-h-64 overflow-auto rounded-xl border border-line-soft" style={{ minHeight: height }}>
           <table className="w-full text-left text-sm num">
             <thead className="sticky top-0 bg-raised text-xs text-muted">
               <tr>

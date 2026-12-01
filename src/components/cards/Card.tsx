@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 
 export function Card({ children, className = '', raised, as: As = 'section', ...rest }: { children: ReactNode; className?: string; raised?: boolean; as?: 'section' | 'div' | 'article'; 'aria-label'?: string; 'aria-labelledby'?: string }) {
   return (
-    <As className={`${raised ? 'card-raised' : 'card'} p-4 sm:p-5 ${className}`} {...rest}>
+    <As className={`${raised ? 'card-raised' : 'card'} min-w-0 p-4 sm:p-5 ${className}`} {...rest}>
       {children}
     </As>
   );
