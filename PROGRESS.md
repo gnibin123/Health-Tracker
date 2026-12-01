@@ -17,11 +17,16 @@ Weight trend (7-day rolling average, ranges 7D–All, goal line, rate, ETA), rec
 ### Phase 5 — Finishing ✅
 Milestones/badges/streaks/heatmap, JSON + ZIP (with photos) backup, validated import (merge/replace, transactional), CSV exports, per-day entry manager, delete-all with typed confirmation, PWA (manifest, icons, precached assets, offline shell, update prompt, install instructions), storage quota + persistence request, progress photos (local, compressed, timeline, before/after), code-split routes, accessibility pass (skip link, labelled controls, chart summaries + table views, reduced motion).
 
+### Integrations ✅
+Optional Hevy sync (Hevy Pro API): connect with key, workouts → sessions/activities, exercise matching by name+equipment, incremental updates/deletions via workout events, body measurements fill gaps only, auto-sync on open, key excluded from backups. Schema v3 adds Hevy id indexes.
+
 ## Test results (latest run)
-- Vitest: **99 passed** (7 files) — calculations (dates, energy, TDEE, weight, strength, schedule, summaries, insights, recomposition, recovery, achievements) and persistence (repo CRUD, duplicates, nutrition modes, workouts, backup/import/validation, v1→v2 migration).
-- Playwright: **32 passed** (16 journeys × phone + desktop) — onboarding/validation, check-in + reload, drafts, past dates, undo, meals vs totals, workout logging + refresh recovery + edit, backup export/invalid import/valid import, delete all, every route renders without errors or horizontal overflow, empty states, navigation, offline after first visit, keyboard access, browser restart persistence, activity log + in-place edit.
+- Vitest: **112 passed** (8 files) — calculations (dates, energy, TDEE, weight, strength, schedule, summaries, insights, recomposition, recovery, achievements) and persistence (repo CRUD, duplicates, nutrition modes, workouts, backup/import/validation, v1→v2→v3 migrations) and Hevy (mapping, first/incremental sync, deletions, no overwriting manual data, errors, disconnect, key never in backups).
+- Playwright: **34 passed** (17 journeys × phone + desktop) — onboarding/validation, check-in + reload, drafts, past dates, undo, meals vs totals, workout logging + refresh recovery + edit, backup export/invalid import/valid import, delete all, every route renders without errors or horizontal overflow, empty states, navigation, offline after first visit, keyboard access, browser restart persistence, activity log + in-place edit, Hevy connect/sync with a mocked API.
 
 ## Known limitations / next ideas
+- Hevy: a workout logged in both Hevy and CUT//TRACK appears twice (no cross-app de-duplication). Unilateral flag isn't available from Hevy, so imported per-side exercises count volume once.
+- HealthifyMe has no public API; diet data must be entered here. Apple Health / Health Connect can't be read by a web app.
 - Trend-calibrated TDEE needs ~3–4 weeks of consistent logs; before that the formula estimate (±10%) is used.
 - Bodyweight exercises without added load use total reps for trends (no bodyweight-inclusive volume).
 - Photo backups use ZIP; very large photo libraries may take a while to export on older phones.

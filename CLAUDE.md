@@ -1,6 +1,8 @@
 # CUT//TRACK — project conventions
 
-Private, offline-first personal fitness & body-recomposition PWA. Single user, no backend, no accounts, no external APIs, no analytics. All data lives in IndexedDB on the device.
+Private, offline-first personal fitness & body-recomposition PWA. Single user, no backend, no accounts, no analytics. All data lives in IndexedDB on the device.
+
+The **only** network call is the optional, user-connected **Hevy sync** (`src/services/hevy`): off until the user pastes their own API key, talks only to `api.hevyapp.com`, key stored locally and stripped from backups (`stripSecrets`). Don't add other external calls.
 
 ## Commands
 - `npm run dev` — dev server (service worker disabled in dev)
@@ -36,5 +38,6 @@ React 19, TypeScript, Vite 8, Tailwind CSS v4 (tokens in `src/styles/index.css` 
 - Schema changes: add a new `this.version(n)` with an `upgrade()` in `db.ts`; never edit old versions. Add a migration test.
 - Charts: multi-series hues `CHART.series` were validated for the dark surface; keep a legend for ≥2 series, an sr-only summary and a table view (`ChartFrame`).
 - Respect `prefers-reduced-motion`; keep tap targets ≥ 44px; numeric inputs use `NumberField` (numeric keyboard, inline validation).
+- Hevy imports: stable ids (`hevy_<workoutId>`), exercise matching by name **and** equipment only, body data never overwrites values without `source: 'hevy'`. Spec: https://api.hevyapp.com/docs.json. Tests mock `fetch` with spec-shaped fixtures.
 - Never hard-code absolute app URLs (`/assets`, `/index.html`): the app may run under a sub-path. Use router links, `import.meta.env.BASE_URL`, or relative manifest/SW paths.
 - Horizontal scroll wrappers must be `relative` (absolutely-positioned `sr-only` children otherwise escape and widen the page).

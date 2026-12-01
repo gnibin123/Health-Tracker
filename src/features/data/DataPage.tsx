@@ -9,6 +9,7 @@ import { useToast } from '@/components/feedback/Toast';
 import { db } from '@/database/db';
 import { deleteActivity, deleteAllData, deleteDailyLog, deleteFoodEntry, deleteMeasurement, deleteSession, deleteWeighIn, saveSettings } from '@/database/repo';
 import { useData } from '@/hooks/useData';
+import { HevyCard } from './HevyCard';
 import { applyBackup, downloadBlob, exportArchive, exportJson, readBackupFile, type ImportMode, type ValidationResult } from '@/services/backup';
 import { dailyCsv, measurementsCsv, workoutsCsv } from '@/services/csv';
 import { isDatabaseEmpty, loadSampleData } from '@/services/sampleData';
@@ -49,6 +50,7 @@ export function DataPage() {
     <div>
       <PageHeader title="Data management" sub="Everything is stored in this browser on this device. You own it — export it any time." />
       <div className="grid gap-4 lg:grid-cols-2">
+        <HevyCard />
         <Card raised aria-labelledby="backup-h">
           <CardHeader id="backup-h" title="Backup" icon={<Archive size={16} />} sub={last ? `Last backup ${formatDate(last.slice(0, 10), 'long')} (${daysBetween(last.slice(0, 10), today())} days ago)` : 'No backup yet'} />
           <p className="mb-3 flex gap-2 rounded-xl bg-bg/60 p-3 text-sm text-muted">

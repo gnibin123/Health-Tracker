@@ -65,6 +65,17 @@ export interface DisplayPreferences {
   backupReminderDays: number;
 }
 
+/** Optional, user-initiated Hevy sync. The API key never leaves this device except to Hevy. */
+export interface HevySettings {
+  apiKey?: string;
+  userName?: string;
+  autoSync: boolean;
+  importBody: boolean;
+  /** ISO time the last successful sync *started* — used as `since` for the next one. */
+  lastSyncAt?: string;
+  lastError?: string;
+}
+
 export interface UserSettings {
   id: 'user';
   onboarded: boolean;
@@ -86,6 +97,7 @@ export interface UserSettings {
   calc: CalculationPreferences;
   display: DisplayPreferences;
   activePlanId?: string;
+  hevy?: HevySettings;
   createdAt: string;
   updatedAt: string;
 }
@@ -124,6 +136,8 @@ export interface WeighIn {
   weightKg: number;
   timeOfDay?: WeighInTime;
   notes?: string;
+  /** Where the value came from. Absent = entered in CUT//TRACK. */
+  source?: 'hevy';
   updatedAt: string;
 }
 
@@ -150,6 +164,7 @@ export interface Measurement {
   calves?: number;
   bodyFatPct?: number;
   custom?: Record<string, number>;
+  source?: 'hevy';
   updatedAt: string;
 }
 
@@ -227,6 +242,8 @@ export interface Exercise {
   notes?: string;
   archived?: boolean;
   isCustom?: boolean;
+  /** Linked Hevy exercise template. */
+  hevyTemplateId?: string;
 }
 
 export interface TemplateExercise {
@@ -301,6 +318,8 @@ export interface WorkoutSession {
   exercises: SessionExercise[];
   notes?: string;
   skipReason?: string;
+  /** Set when the session was imported from Hevy (Hevy workout id). */
+  hevyId?: string;
   updatedAt: string;
 }
 
@@ -326,6 +345,7 @@ export interface ActivitySession {
   intensity?: Intensity;
   calories?: number;
   notes?: string;
+  hevyId?: string;
   updatedAt: string;
 }
 

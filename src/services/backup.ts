@@ -1,6 +1,14 @@
 import JSZip from 'jszip';
 import { CURRENT_SCHEMA_VERSION, db, describeDbError } from '@/database/db';
-import type { ProgressPhoto } from '@/types';
+import type { ProgressPhoto, UserSettings } from '@/types';
+
+/** Settings without credentials, for files that leave the app. */
+export function stripSecrets(s: UserSettings): UserSettings {
+  if (!s.hevy?.apiKey) return s;
+  const { apiKey: _k, ...hevy } = s.hevy;
+  void _k;
+  return { ...s, hevy };
+}
 import { isLocalDate } from '@/utils/dates';
 
 export const BACKUP_APP_ID = 'cut-track';
@@ -64,6 +72,8 @@ const photoRef = (p: ProgressPhoto, withFiles: boolean): PhotoRef => ({
 export async function buildBackup(withPhotoFiles = false): Promise<{ backup: BackupFile; photos: ProgressPhoto[] }> {
   const data = {} as Record<BackupTable, unknown[]>;
   for (const t of BACKUP_TABLES) data[t] = await db.table(t).toArray();
+  // Never write the Hevy API key into a backup file.
+  data.settings = (data.settings as UserSettings[]).map(stripSecrets);
   const photos = await db.photos.toArray();
   return {
     backup: {
@@ -256,6 +266,8 @@ export async function applyBackup(
   let photosImported = 0;
   let photosSkipped = 0;
   try {
+    // Keep this device's Hevy key: backups never contain it.
+    const currentKey = (await db.settings.get('user'))?.hevy?.apiKey;
     await db.transaction('rw', db.tables, async () => {
       if (mode === 'replace') {
         for (const t of [...BACKUP_TABLES, 'photos']) {
@@ -274,7 +286,8 @@ export async function applyBackup(
             if (clash && clash.id !== r.id) await db.table(t).delete(clash.id);
           }
         }
-        await db.table(t).bulkPut(rows);
+        const toPut = t === 'settings' && currentKey ? (rows as UserSettings[]).map((r) => ({ ...r, hevy: { autoSync: true, importBody: true, ...r.hevy, apiKey: currentKey } })) : rows;
+        await db.table(t).bulkPut(toPut);
         written += rows.length;
       }
       for (const ref of backup.photos ?? []) {

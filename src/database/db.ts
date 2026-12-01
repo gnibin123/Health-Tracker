@@ -26,6 +26,8 @@ export const DB_NAME = 'cut-track';
  *  v1: initial schema.
  *  v2: indexes sessions by updatedAt; upgrade backfills set/exercise ids and
  *      normalises legacy numeric strings so no logged data is lost.
+ *  v3: indexes Hevy ids (sessions, activities, exercises) for the optional Hevy sync.
+ *      No data changes — existing records simply have no Hevy id.
  */
 export const SCHEMA_V1 = {
   settings: 'id',
@@ -47,7 +49,14 @@ export const SCHEMA_V1 = {
 
 export const SCHEMA_V2 = { ...SCHEMA_V1, sessions: 'id, localDate, status, templateId, updatedAt' };
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const SCHEMA_V3 = {
+  ...SCHEMA_V2,
+  sessions: 'id, localDate, status, templateId, updatedAt, hevyId',
+  activities: 'id, localDate, type, hevyId',
+  exercises: 'id, name, muscleGroup, equipment, hevyTemplateId',
+};
+
+export const CURRENT_SCHEMA_VERSION = 3;
 
 export class CutTrackDB extends Dexie {
   settings!: EntityTable<UserSettings, 'id'>;
@@ -72,6 +81,9 @@ export class CutTrackDB extends Dexie {
     this.version(2)
       .stores(SCHEMA_V2)
       .upgrade(migrateToV2);
+    this.version(3)
+      .stores(SCHEMA_V3)
+      .upgrade((tx) => tx.table('meta').put({ key: 'migration:v3', value: { at: new Date().toISOString() } }));
     this.on('populate', (tx) => seedDatabase(tx));
   }
 }

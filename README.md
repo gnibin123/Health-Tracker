@@ -4,7 +4,7 @@
 
 A private, offline-first fitness and body-recomposition tracker that runs entirely in your browser. Daily check-ins in under a minute, honest energy-balance estimates, progressive-overload tracking for every lift, weight trends that ignore day-to-day noise, and weekly reviews written from your own data.
 
-No account. No server. No tracking. Your data stays on your device.
+No account. No server. No tracking. Your data stays on your device — the only optional exception is syncing from your own Hevy account, which you switch on yourself.
 
 ## Run it
 
@@ -46,6 +46,14 @@ After the first load everything (fonts, icons, code) is cached, and the app work
 4. **Train** — start the day's session from your plan. Last time's numbers appear inline; new PRs light up as you log.
 5. **Progress / Review** — trend weight, recomposition read-out, weekly and 30-day reviews.
 6. **More → Data management** — back up regularly (the .zip includes photos). Browser storage can be cleared, so keep a copy elsewhere. Want to look around first? *Load sample data* fills eight weeks of example data on an empty install.
+
+## Hevy sync (optional, Hevy Pro)
+**More → Data management → Hevy sync**: paste the API key from hevy.com → Settings → Developer and tap **Connect**.
+- Workouts import as completed sessions (warm-ups, RPE, supersets kept; drop/failure sets count as working sets). Pure cardio exercises become activity sessions.
+- Exercises are matched to the library by name and equipment (e.g. "Bench Press (Barbell)" → Bench press, barbell); anything else becomes a custom exercise, so strength trends and PRs combine both apps.
+- Later edits and deletions in Hevy carry over (incremental sync via Hevy's workout events).
+- Body measurements (weight, body fat, tape) only fill days/fields you haven't entered yourself.
+- Syncs on open (at most every 30 min, can be turned off) or with the sync button on Train. Your key stays on the device and is never put in backup files.
 
 ## How the numbers work
 | Metric | Method |

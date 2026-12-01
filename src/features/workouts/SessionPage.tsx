@@ -264,6 +264,12 @@ function SessionEditor({ initial }: { initial: WorkoutSession }) {
         </div>
       </header>
 
+      {s.hevyId && (
+        <p className="mb-3 rounded-xl bg-raised p-3 text-xs text-muted">
+          Imported from Hevy. Edits you make here are replaced if this workout
+          changes in Hevy.
+        </p>
+      )}
       {!s.exercises.length && (
         <Card>
           <EmptyState

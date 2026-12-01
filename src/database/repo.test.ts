@@ -1,5 +1,5 @@
 import Dexie from 'dexie';
-import { CutTrackDB, SCHEMA_V1, db } from './db';
+import { CURRENT_SCHEMA_VERSION, CutTrackDB, SCHEMA_V1, db } from './db';
 import * as repo from './repo';
 import { applyBackup, buildBackup, readBackupFile, validateBackup } from '@/services/backup';
 import { dayNutrition } from '@/calculations/energy';
@@ -197,7 +197,7 @@ describe('schema migration', () => {
 
     const upgraded = new CutTrackDB(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(2);
+    expect(upgraded.verno).toBe(CURRENT_SCHEMA_VERSION);
     expect((await upgraded.weighIns.get('w1'))?.weightKg).toBe(82);
     const s = (await upgraded.sessions.get('s1'))!;
     expect(s.updatedAt).toBe('2026-01-02T10:00:00.000Z');

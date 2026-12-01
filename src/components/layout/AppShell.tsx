@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Activity, BarChart3, CalendarRange, Database, Dumbbell, Footprints, LayoutGrid, Moon, Plus, Ruler, Salad, Scale, Settings, Sun, Trophy, Utensils, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { useQuickActions } from './QuickActions';
+import { useHevyAutoSync } from '@/hooks/useHevyAutoSync';
 
 const PRIMARY = [
   { to: '/', label: 'Today', icon: Sun, end: true },
@@ -89,6 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const loc = useLocation();
   const moreActive = MORE_PATHS.some((p) => loc.pathname.startsWith(p));
   const hideFab = ['/train/session', '/log', '/settings'].some((p) => loc.pathname.startsWith(p));
+  useHevyAutoSync();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [loc.pathname]);
